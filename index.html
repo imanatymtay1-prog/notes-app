@@ -46,8 +46,19 @@
  </header>
  <div class="mon"><button id="mPrev" aria-label="Прошлый месяц"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mName" aria-live="polite"></h2><button id="mNext" aria-label="Следующий месяц"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
  <div id="grid"></div>
- <section id="day"></section>
+ <section id="week"></section>
  <section id="free"></section>
+</main>
+
+<main id="hours" hidden>
+ <header class="leather">
+  <button id="hBack" aria-label="К календарю"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="hName" aria-live="polite"></h1>
+  <button id="hPrev" aria-label="Прошлый день"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="hNext" aria-label="Следующий день"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ </header>
+ <div class="tabs"><button id="tabH">По часам</button><button id="tabS">Итог дня</button></div>
+ <div id="hBody"></div>
+ <footer id="hFoot"></footer>
 </main>
 
 <main id="book" class="leather" hidden>

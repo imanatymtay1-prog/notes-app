@@ -99,7 +99,7 @@ dialog label,fieldset{display:block;margin:0 0 14px;padding:0;border:0}legend{pa
 #grid .now>b{background:#241f1b;color:#fff5e4;border-radius:6px}
 #grid [aria-pressed=true]{outline:3px solid #241f1b;outline-offset:-2px;border-radius:5px}
 #grid em{font-style:normal;background:var(--c);color:#fff;border-radius:3px;padding:1px 2px;white-space:nowrap;overflow:hidden;letter-spacing:-.025em}
-#day,#free{max-width:760px;margin:auto;padding:18px 16px 0}#day h2,#free h2{font-size:21px;margin-bottom:10px}
+#week,#free{max-width:760px;margin:auto;padding:18px 16px 0}#week h2,#free h2{font-size:21px}#free h2{margin-bottom:10px}#week .mon{margin:0 -16px 8px}#week small{display:block;font-size:15px;font-weight:400;margin-top:4px}
 .ev{display:block;width:100%;text-align:left;background:#f1e6cd;border-radius:10px;padding:10px 14px;margin-bottom:8px;overflow-wrap:anywhere}
 .ev b{color:var(--c);font-size:19px;margin-right:10px}.ev p{white-space:pre-wrap}
 #free .row>button{flex:0 1 auto}
@@ -114,3 +114,19 @@ label:has(>input[type=time]){position:relative}
 #grid em{font-size:clamp(10.5px,3.15vw,13px);padding:1px;letter-spacing:-.035em}
 #shelf header button{flex:none}
 @media(max-width:380px){#shelf h1{font-size:25px}}
+
+/* день по часам, итоги */
+#hours{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+#hours header{display:flex;align-items:center;padding:var(--top) 4px 0;flex:none}#hours header h1{flex:1;font-size:20px;color:#ecd9ae}#hours header button{width:48px;padding:0}
+.tabs{display:flex;flex:none;border-bottom:1px solid #d9ccb2}.tabs button{flex:1}.tabs [aria-pressed=true]{font-weight:600;box-shadow:inset 0 -4px #241f1b}
+#hBody{flex:1;overflow:hidden auto;overscroll-behavior:contain;position:relative}#hBody>*{max-width:760px;margin-inline:auto}
+.pad{padding:14px 16px}
+#hFoot{display:flex;gap:10px;background:var(--paper);border-top:1px solid #d9ccb2;padding:10px 16px calc(10px + var(--bot))}#hFoot .b{flex:1}
+.hr{display:flex;min-height:46px;border-bottom:1px solid #e3d7be}.hr time{width:66px;flex:none;padding:10px 0 0 14px;font-variant-numeric:tabular-nums}.hr>div{flex:1;display:flex;gap:2px}
+.cur time{font-weight:600;background:#241f1b;color:#fff5e4}
+.hr button{flex:1;text-align:left;padding:8px 12px;overflow-wrap:anywhere;color:#6d5f55}
+.hr .on{background:var(--c);color:#fff;margin-bottom:-1px}.hr .on small{display:block;font-size:15px;white-space:pre-wrap}
+.hr .end{background:color-mix(in srgb,var(--c) 28%,var(--paper));color:var(--ink)}.hr .end+.add{flex:0 0 52px;text-align:center;padding:0;font-size:22px}
+.big{font-size:22px;font-weight:600;margin:4px 0 12px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin-bottom:13px}.sum b{font-weight:600;overflow-wrap:anywhere}.sum i{grid-column:1/-1;height:14px;background:var(--c);border-radius:4px}
+.later{margin-top:14px}.hint{font-size:15px;color:#6d5f55}
