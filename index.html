@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Дневник</title>
+<meta name="description" content="Личный дневник под паролем. Записи хранятся только на телефоне.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1d1c1b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Дневник">
+</head><body>
+
+<main id="lock" class="leather" hidden>
+ <div class="stitch">
+  <h1>Дневник</h1>
+  <p id="lockNote"></p>
+  <div id="lockForm">
+   <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пароль" placeholder="Пароль">
+   <input id="pw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Повторите пароль" placeholder="Повторите пароль" hidden>
+   <button id="unlock" class="gold">Открыть</button>
+   <p id="lockErr" role="alert"></p>
+   <button id="lockMore" class="plain"></button>
+  </div>
+ </div>
+</main>
+
+<main id="shelf" hidden>
+ <header><h1>Мои дневники</h1><button id="setBtn" class="dark">Настройки</button></header>
+ <button id="remind" hidden></button>
+ <div id="books"></div>
+</main>
+
+<main id="book" class="leather" hidden>
+ <header>
+  <button id="back" aria-label="К списку дневников"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="toc"><span id="bookTitle"></span></button>
+  <button id="menu" aria-label="Действия со страницей"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
+ </header>
+ <div id="stage"><div id="fit"><div id="sheet">
+   <button id="date"></button>
+   <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="Текст страницы"></textarea>
+   <canvas id="ink"></canvas>
+   <span id="num"></span>
+ </div></div></div>
+ <footer>
+  <div id="opts" hidden></div>
+  <div id="tools" role="toolbar" aria-label="Инструменты"></div>
+  <nav><button id="prev">Назад</button><button id="where"></button><button id="next">Дальше</button></nav>
+ </footer>
+</main>
+
+<div id="curtain" class="leather" hidden></div>
+<dialog id="dlg"></dialog>
+<textarea id="probe" aria-hidden="true" tabindex="-1" readonly></textarea>
+<input id="file" type="file" accept=".txt,text/plain" hidden>
+<script src="vault.js"></script>
+<script src="app.js"></script>
+</body></html>
