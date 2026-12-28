@@ -24,7 +24,10 @@ function savePage(i){const p=page(i);if(!isBlank(p)&&!p.d)p.d=today();mark('p:'+
 
 /* ---------- окна ---------- */
 const dlg=$('dlg');
-function show(html,on={}){dlg.innerHTML=html;dlg.onclick=e=>{const b=e.target.closest('[data-a]');if(b)(on[b.dataset.a]||(()=>dlg.close()))(b)};
+let outside=false;const beyond=e=>{const r=dlg.getBoundingClientRect();return e.target===dlg&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+dlg.addEventListener('pointerdown',e=>{outside=beyond(e)});
+/* у каждого окна есть крестик, и оно закрывается касанием мимо него */
+function show(html,on={}){dlg.innerHTML='<div class="shut"><button data-a="x" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+html;dlg.onclick=e=>{if(outside&&beyond(e))return dlg.close();const b=e.target.closest('[data-a]');if(b)(on[b.dataset.a]||(()=>dlg.close()))(b)};
  dlg.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input[type=text],input[type=password]')){e.preventDefault();dlg.querySelector('.go')?.click()}};
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const say=(t,p)=>show(`<h2>${esc(t)}</h2><p>${esc(p)}</p><div class="row"><button class="b go" data-a="x">Понятно</button></div>`);
