@@ -84,7 +84,7 @@ function drawShelf(){
  book=null;view('shelf');books.sort((a,b)=>b.updated-a.updated);
  const old=settings.backup||settings.made||0,need=books.some(b=>b.pages.length>1||b.updated>b.created)&&Date.now()-old>14*864e5;
  $('remind').hidden=!need;$('remind').textContent='Давно не было копии. Если телефон потеряется, записи пропадут. Сделать копию';
- $('books').innerHTML=books.map(b=>`<div class="nb"><button class="cover leather" data-o="${esc(b.id)}" style="--r:${RIB[b.rib]||RIB.red}"><b>${esc(b.title)}</b><i></i></button><button class="edit" data-e="${esc(b.id)}">${b.pages.length} ${plural(b.pages.length,'страница','страницы','страниц')}<br>Изменить</button></div>`).join('')
+ $('books').innerHTML=books.map(b=>`<div class="nb"><button class="cover leather" data-o="${esc(b.id)}" style="--r:${RIB[b.rib]||RIB.red}"><b>${esc(b.title)}</b><i></i></button><button class="edit" data-e="${esc(b.id)}">${b.pages.length} ${plural(b.pages.length,'страница','страницы','страниц')}<br><u>Изменить или удалить</u></button></div>`).join('')
  +`<div class="nb new"><button class="cover" data-n><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Новый дневник</button></div>`}
 $('books').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=id=>books.find(x=>x.id===id);
  if(b.dataset.o)openBook(f(b.dataset.o));else if(b.dataset.e)editBook(f(b.dataset.e));else editBook()};
@@ -93,17 +93,20 @@ function editBook(b){
  show(`<h2>${b?'Изменить дневник':'Новый дневник'}</h2><label>Название<input type="text" id="bt" maxlength="60" autocomplete="off" placeholder="Например: Планы на год" value="${esc(v.title)}"></label>
  <fieldset><legend>Закладка</legend><div class="pick">${Object.entries(RIB).map(([k,c],i)=>`<label><input type="radio" name="rib" value="${k}" aria-label="Цвет ${i+1}" ${k===v.rib?'checked':''}><span class="sw" style="--c:${c}"></span></label>`).join('')}</div></fieldset>
  <fieldset><legend>Бумага</legend><div class="pick">${Object.entries(PAPER).map(([k,n])=>`<label><input type="radio" name="paper" value="${k}" ${k===v.paper?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
- <div class="row">${b?'<button class="b red" data-a="del">Удалить</button>':'<button class="b" data-a="x">Отмена</button>'}<button class="b go" data-a="ok">${b?'Сохранить':'Создать'}</button></div>`,{
+ <div class="row">${b?'<button class="b red" data-a="del">Удалить дневник</button>':'<button class="b" data-a="x">Отмена</button>'}<button class="b go" data-a="ok">${b?'Сохранить':'Создать'}</button></div>`,{
  ok(){const title=$('bt').value.trim()||'Дневник',rib=dlg.querySelector('[name=rib]:checked').value,paper=dlg.querySelector('[name=paper]:checked').value,now=Date.now();
   if(b)Object.assign(b,{title,rib,paper,updated:now});else{b={id:uid(),title,rib,paper,created:now,updated:now,pages:[uid()],last:0};books.push(b)}
   mark('b:'+b.id,b);dlg.close();flush();drawShelf()},
- del(){sure(`Удалить «${b.title}»?`,`Пропадут все страницы: ${b.pages.length}. Вернуть их будет нельзя.`,'Удалить навсегда',()=>{books=books.filter(x=>x!==b);b.pages.forEach(p=>mark('p:'+p,null));mark('b:'+b.id,null);flush();drawShelf()})}})}
+ del(){dropBook(b)}})}
+function dropBook(b){sure(`Удалить «${b.title}»?`,`Пропадут все страницы: ${b.pages.length}. Вернуть их будет нельзя.`,'Удалить навсегда',()=>{
+ const inside=book===b;if(inside){stopStroke();$('text').blur()}
+ books=books.filter(x=>x!==b);b.pages.forEach(p=>mark('p:'+p,null));mark('b:'+b.id,null);flush();drawShelf();if(inside&&history.state?.v==='book')history.back()})}
 
 /* ---------- тетрадь ---------- */
 async function openBook(b){
  await flush();const got=await Vault.get(b.pages.map(p=>'p:'+p));pages=new Map;b.pages.forEach((p,i)=>got[i]&&pages.set(p,got[i]));
  book=b;cur=Math.min(b.last||0,b.pages.length-1);await document.fonts.load('500 22px Caveat','Аәa').catch(()=>{});
- $('sheet').className=b.paper;$('bookTitle').textContent=b.title;view('book');setTool('text');layout();showPage(cur);
+ $('sheet').className=b.paper;$('bookTitle').textContent=b.title;view('book');setTool('text');keys();layout();showPage(cur);
  if(history.state?.v!=='book')history.pushState({v:'book'},'')}
 /* пустые страницы в конце не храним */
 function trim(){let n=book.pages.length;while(n>1&&isBlank(page(n-1)))n--;if(n<book.pages.length){book.pages.splice(n).forEach(p=>{mark('p:'+p,null);pages.delete(p)});book.last=Math.min(cur,n-1);mark('b:'+book.id,book)}}
@@ -114,7 +117,10 @@ addEventListener('popstate',()=>{if(book&&Vault.unlocked){if(dlg.open)dlg.close(
 let scale=1;
 function layout(){if(!book)return;const s=$('stage'),w=Math.min(s.clientWidth-18,640);scale=w/W;$('fit').style.cssText=`width:${w}px;height:${H*scale}px`;$('sheet').style.transform=`scale(${scale})`;
  const c=$('ink'),k=Math.min(3,scale*(devicePixelRatio||1));if(c.width!==Math.round(W*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}paint()}
-function viewport(){const v=visualViewport;if(v&&v.scale<1.05){$('book').style.setProperty('--vh',v.height+'px');$('book').style.top=v.offsetTop+'px'}layout();caretView()}
+/* листание прячем, только пока клавиатура действительно на экране */
+let tall=0,wide=0;
+function keys(){const h=visualViewport?.height||innerHeight;if(innerWidth!==wide){wide=innerWidth;tall=0}tall=Math.max(tall,h);$('book').classList.toggle('typing',document.activeElement===$('text')&&h<tall-120)}
+function viewport(){const v=visualViewport;keys();if(v&&v.scale<1.05){$('book').style.setProperty('--vh',v.height+'px');$('book').style.top=v.offsetTop+'px'}layout();caretView()}
 visualViewport?.addEventListener('resize',viewport);visualViewport?.addEventListener('scroll',()=>{if(book)$('book').style.top=visualViewport.offsetTop+'px'});addEventListener('resize',viewport);
 
 function showPage(i,top=true){
@@ -153,8 +159,8 @@ function typed(){
 $('text').addEventListener('input',typed);
 function caretView(){const t=$('text');if(!book||document.activeElement!==t)return;const s=$('stage');probe.value=t.value.slice(0,t.selectionEnd)+'.';
  const y=(52+probe.scrollHeight)*scale+4,h=s.clientHeight;if(y+14>s.scrollTop+h)s.scrollTop=y+30-h;else if(y-40*scale<s.scrollTop)s.scrollTop=Math.max(0,y-90*scale)}
-$('text').addEventListener('focus',()=>{$('book').classList.add('typing');setTimeout(caretView,300)});
-$('text').addEventListener('blur',()=>{$('book').classList.remove('typing')});
+$('text').addEventListener('focus',()=>{keys();setTimeout(caretView,300)});
+$('text').addEventListener('blur',keys);
 
 /* ---------- рисование ---------- */
 const TOOLS={text:['Писать','M5 6V4h14v2M12 4v16M9 20h6'],pen:['Ручка','M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'],mark:['Маркер','M9 14l-3 3 1 3h4l2-2M9 14l8-10 4 3-8 11z'],arrow:['Стрелка','M5 19L19 5M10 5h9v9'],oval:['Обвести','M12 6c6 0 9 3 9 6s-3 6-9 6-9-3-9-6 3-6 9-6z'],rect:['Рамка','M4 6h16v12H4z'],line:['Линия','M5 19L19 5'],erase:['Ластик','M8 20l-5-5L14 4l7 7-9 9zM9 9l7 7M8 20h13']};
@@ -218,7 +224,7 @@ function contents(){
    out.push(`<button class="pg" data-a="go" data-i="${i}" ${i===cur?'aria-current="page"':''}><b>${i+1}</b><span>${esc(s)||(p.ink.length?'Рисунок':'Пустая страница')}<small>${p.d&&p.d!=='-'?human(p.d):''}</small></span></button>`)});
   $('res').innerHTML=out.join('')||'<p>Ничего не нашлось</p>'};$('q').oninput=draw;draw();dlg.querySelector('[aria-current]')?.scrollIntoView({block:'center'})}
 $('toc').onclick=$('where').onclick=contents;
-$('menu').onclick=()=>show(`<h2>Страница ${cur+1}</h2><div class="list"><button class="b" data-a="toc">Все страницы и поиск</button><button class="b" data-a="date">Изменить дату</button><button class="b" data-a="add">Вставить страницу после этой</button><button class="b" data-a="lock">Закрыть на пароль</button><button class="b red" data-a="del">Удалить страницу</button></div>`,{
+$('menu').onclick=()=>show(`<h2>Страница ${cur+1}</h2><div class="list"><button class="b" data-a="toc">Все страницы и поиск</button><button class="b" data-a="date">Изменить дату</button><button class="b" data-a="add">Вставить страницу после этой</button><button class="b" data-a="lock">Закрыть на пароль</button><button class="b red" data-a="del">Удалить страницу</button><button class="b red" data-a="drop">Удалить весь дневник</button></div>`,{drop(){dropBook(book)},
  toc:contents,date:dateDlg,lock,add(){dlg.close();book.pages.splice(cur+1,0,uid());saveBook();showPage(cur+1)},
  del(){sure(`Удалить страницу ${cur+1}?`,'Текст и рисунки на ней пропадут навсегда.','Удалить',()=>{const id=book.pages[cur];pages.delete(id);mark('p:'+id,null);book.pages.splice(cur,1);if(!book.pages.length)book.pages.push(uid());saveBook();showPage(Math.min(cur,book.pages.length-1))})}});
 function dateDlg(){const d=page(cur).d;show(`<h2>Дата страницы</h2><label>Дата<input type="date" id="dt" value="${d&&d!=='-'?esc(d):today()}"></label><div class="row"><button class="b" data-a="no">Без даты</button><button class="b go" data-a="ok">Сохранить</button></div>`,{
