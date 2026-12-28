@@ -35,7 +35,19 @@
 <main id="shelf" hidden>
  <header><h1>Мои дневники</h1><button id="setBtn" class="dark">Настройки</button></header>
  <button id="remind" hidden></button>
+ <button id="calBtn"><b>Календарь</b><span id="calNow"></span></button>
  <div id="books"></div>
+</main>
+
+<main id="cal" hidden>
+ <header class="leather">
+  <button id="calBack" aria-label="К списку дневников"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Календарь</h1><button id="calToday">Сегодня</button>
+ </header>
+ <div class="mon"><button id="mPrev" aria-label="Прошлый месяц"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mName" aria-live="polite"></h2><button id="mNext" aria-label="Следующий месяц"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <div id="grid"></div>
+ <section id="day"></section>
+ <section id="free"></section>
 </main>
 
 <main id="book" class="leather" hidden>
